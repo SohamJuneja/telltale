@@ -21,9 +21,10 @@ beforeAll(async () => {
     server = await preview({ configFile, logLevel: 'error' });
     url = server.resolvedUrls!.local[0]!;
   }
-  // Use Chrome's software GPU for the whole page, not only for WebGL. Without
-  // this, machines with no graphics card copy each frame back and log warnings.
-  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  const args = ['--enable-unsafe-swiftshader'];
+  // CI runners have no graphics card. Use Chrome's software GPU for the whole
+  // page there, or it copies each WebGL frame back and logs warnings about it.
+  if (process.env.CI) args.push('--use-angle=swiftshader', '--ignore-gpu-blocklist');
   browser = await chromium.launch({ channel: 'chrome', args });
 }, 60_000);
 
@@ -112,6 +113,8 @@ describe.each([PHONE, DESKTOP])('page at $width px', (viewport) => {
     await page.getByLabel('Size').fill('30');
     await page.getByLabel('Cut it open').check();
     await page.getByLabel('Compare with a flat layer').check();
+    // Controls redraw on the next frame, so wait for it.
+    await page.locator('#flat').waitFor({ state: 'visible', timeout: 1000 });
     expect(await page.locator('#flat').isVisible()).toBe(true);
     await page.waitForTimeout(100);
 
