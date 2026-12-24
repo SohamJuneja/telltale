@@ -67,7 +67,11 @@ The layers curve, so one printed layer often holds more than one colour. This is
 
 That is at least 48 colour changes for one tip. A printer with one nozzle has to unload and reload soft filament each time. The Snapmaker U1 has a separate toolhead for each colour, so it swaps toolheads instead.
 
-We also read these numbers from a file sliced in Snapmaker Orca. It has the same 8 layers, the same 20 layers, and 48 toolhead changes.
+The file sliced in Snapmaker Orca agrees. It has the same 8 layers, the same 20 layers, and 48 toolhead changes.
+
+![The 6 mm layer: red in the middle, a yellow ring, black outside. All solid.](media/layer.png)
+
+This is the 6 mm layer, drawn from that sliced file.
 
 ## What is tested, and what is not
 
@@ -81,11 +85,12 @@ Tested in software:
 - This holds for sticks of 12, 16, 19, 22 and 25 mm.
 - The 3MF file from the website passes the same checks as the one made on a computer.
 
-Tested in Snapmaker Orca 2.4.3:
+Tested in Snapmaker Orca 2.4.3, with the stock U1 0.20 mm profile and Generic TPU:
 
-- An earlier version of the file loaded with black, yellow and red on toolheads 1, 2 and 3.
-- It sliced with the stock U1 0.20 mm profile.
-- The default settings made the inside a hollow grid. Worn rubber would show holes. The file now asks for 100% infill. **We have not confirmed that fix in Orca yet.**
+- The file loads with black, yellow and red on toolheads 1, 2 and 3.
+- Our first version came out as a hollow grid, because that is the default infill. Worn rubber would have shown holes.
+- The file now asks for solid rubber by itself. The new slice has no sparse infill anywhere in the tip.
+- Orca estimates 2 h 44 min and 34 g of TPU for one 19 mm tip. That includes the prime tower.
 
 Not tested:
 
