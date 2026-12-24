@@ -26,6 +26,11 @@ beforeAll(async () => {
   // page there, or it copies each WebGL frame back and logs warnings about it.
   if (process.env.CI) args.push('--use-angle=swiftshader', '--ignore-gpu-blocklist');
   browser = await chromium.launch({ channel: 'chrome', args });
+  // Open the page once, so the first timed test does not also pay for Chrome
+  // starting its graphics.
+  const warm = await browser.newPage();
+  await warm.goto(url, { waitUntil: 'networkidle' });
+  await warm.close();
 }, 60_000);
 
 afterAll(async () => {
