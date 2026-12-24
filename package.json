@@ -1,0 +1,24 @@
+{
+  "name": "telltale",
+  "version": "0.1.0",
+  "description": "Parametric walking stick tip with built-in wear indicator colors",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "report": "node scripts/report.ts"
+  },
+  "dependencies": {
+    "manifold-3d": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
