@@ -78,15 +78,27 @@ function queryFor(preset: keyof typeof PRESETS, angle: number, left: number, mor
 }
 
 describe.each([PHONE, DESKTOP])('page at $width px', (viewport) => {
-  it('loads and runs every control with no console errors', async () => {
+  it('loads with no console errors', async () => {
     const { page, problems, requests } = await open('', viewport, 'networkidle');
     expect(await page.locator('h1').innerText()).toBe('Rubber feet that show red when they are worn out.');
     expect(await page.locator('.warning').innerText()).toBe(
       'Not printed yet. Do not walk on it until its grip has been tested.',
     );
-    // The opening move ends on red.
-    await page.waitForFunction(() => document.querySelector('#curved strong')?.textContent === 'Change it now');
+    expect(requests.filter((r) => /manifold|download-|\.wasm/.test(r))).toEqual([]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
 
+  it('opens with a move that ends on red', async () => {
+    const { page, problems } = await open('', viewport);
+    await page.waitForFunction(() => document.querySelector('#curved strong')?.textContent === 'Change it now');
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  it('runs every control with no console errors', async () => {
+    const { page, problems, requests } = await open('?wear=80', viewport);
+    expect(await status(page)).toBe('Change it now');
     for (const [name, size] of [['Hiking pole', '12'], ['Chair leg', '25'], ['Walking stick', '19']] as const) {
       await page.getByRole('button', { name }).click();
       await page.waitForFunction((v) => (document.getElementById('size') as HTMLInputElement).value === v, size);

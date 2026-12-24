@@ -195,10 +195,10 @@ if (!new URLSearchParams(location.search).has('wear')) {
     };
     addEventListener('pointerdown', stop, { once: true });
     addEventListener('keydown', stop, { once: true });
-    const begin = performance.now() + 700;
+    const begin = performance.now() + 400;
     const step = (now: number) => {
       if (!running) return;
-      const k = clamp((now - begin) / 2600, 0, 1);
+      const k = clamp((now - begin) / 2000, 0, 1);
       state.wear = Math.round(end * k * k * (3 - 2 * k) * 2) / 2;
       update();
       if (k < 1) requestAnimationFrame(step);
