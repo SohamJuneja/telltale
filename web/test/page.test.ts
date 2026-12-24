@@ -107,7 +107,7 @@ describe.each([PHONE, DESKTOP])('page at $width px', (viewport) => {
     await page.close();
   });
 
-  it('runs every control with no console errors', async () => {
+  it('runs the buttons, sliders and size with no console errors', async () => {
     const { page, problems, requests } = await open('?wear=80', viewport);
     expect(await status(page)).toBe('Change it now');
     for (const [name, size] of [['Hiking pole', '12'], ['Chair leg', '25'], ['Walking stick', '19']] as const) {
@@ -118,6 +118,18 @@ describe.each([PHONE, DESKTOP])('page at $width px', (viewport) => {
     await page.waitForFunction((t) => document.querySelector('#curved strong')?.textContent === t, STATUS_TEXT.good);
     await page.getByLabel('Walking angle').fill('20');
     await page.getByLabel('Size').fill('30');
+    await page.waitForTimeout(100);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(requests.filter((r) => /manifold|download-|\.wasm/.test(r))).toEqual([]);
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  it('runs the cut and compare switches with no console errors', async () => {
+    const { page, problems, requests } = await open('?wear=0&angle=20&size=30', viewport);
+    expect(await status(page)).toBe('Good');
+    expect(await page.getByLabel('Size').inputValue()).toBe('30');
     await page.getByLabel('Cut it open').check();
     await page.getByLabel('Compare with a flat layer').check();
     // Controls redraw on the next frame, so wait for it.
