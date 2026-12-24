@@ -21,7 +21,10 @@ beforeAll(async () => {
     server = await preview({ configFile, logLevel: 'error' });
     url = server.resolvedUrls!.local[0]!;
   }
-  browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+  // Use Chrome's software GPU for the whole page, not only for WebGL. Without
+  // this, machines with no graphics card copy each frame back and log warnings.
+  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  browser = await chromium.launch({ channel: 'chrome', args });
 }, 60_000);
 
 afterAll(async () => {
