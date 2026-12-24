@@ -9,19 +9,35 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "dev": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "test": "npm run test:unit && npm run test:web",
+    "test:unit": "vitest run --dir test",
+    "test:web": "vitest run --dir web/test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "report": "node scripts/report.ts",
     "export": "node scripts/export3mf.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
-    "manifold-3d": "^4.0.0"
+    "manifold-3d": "^4.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
+    "@types/three": "^0.188.0",
     "fast-xml-parser": "^5.12.2",
+    "playwright-core": "^1.66.1",
+    "pngjs": "^7.0.0",
     "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./web/**",
+    "./scripts/**"
+  ]
 }

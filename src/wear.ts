@@ -1,5 +1,7 @@
 import type { Solid } from './kernel.ts';
-import { makeTip, resolveParams, revolve, type TipParams } from './tip.ts';
+import type { TipParams } from './shape.ts';
+
+export { compareDesigns, makeFlatRed, type WearRow } from './designs.ts';
 
 /**
  * Wear is a plane tilted by t degrees that rises from the floor and removes
@@ -26,39 +28,64 @@ export function firstContactLevel(body: Solid, tiltDeg: number): number {
   return level;
 }
 
-/** Shortest distance from the plane to the stick (0 once it reaches it). */
-export function rubberLeft(level: number, tiltDeg: number, p: TipParams): number {
-  // The point of the stick nearest the plane is on its bottom edge at +x.
+/** Level at which the plane reaches the stick, on its bottom edge at +x. */
+function stickLevel(tiltDeg: number, p: TipParams): number {
   const [nx, , nz] = planeNormal(tiltDeg);
-  return Math.max(0, (p.stickD / 2) * nx + p.floor * nz - level);
+  return (p.stickD / 2) * nx + p.floor * nz;
 }
 
-/** A flat red slab, z = floor - redAt to z = floor, across the full width. */
-export function makeFlatRed(overrides: Partial<TipParams> = {}): Solid {
-  const p = resolveParams(overrides);
-  const r = p.stickD / 2 + p.flare;
-  const bottom = p.floor - p.redAt;
-  return revolve([[0, bottom], [r, bottom], [r, p.floor], [0, p.floor]]);
+/** Shortest distance from the plane to the stick (0 once it reaches it). */
+export function rubberLeft(level: number, tiltDeg: number, p: TipParams): number {
+  return Math.max(0, stickLevel(tiltDeg, p) - level);
+}
+
+/** Plane level for a wear amount: 0 just touches a new tip, 1 reaches the stick. */
+export function wearLevel(wear: number, tiltDeg: number, p: TipParams): number {
+  const [nx] = planeNormal(tiltDeg);
+  const start = (p.stickD / 2 + p.flare) * nx;
+  return start + wear * (stickLevel(tiltDeg, p) - start);
+}
+
+/** Curved layers follow the stick. Flat layers have the same depth under it. */
+export type Design = 'curved' | 'flat';
+export type WearStatus = 'good' | 'soon' | 'now';
+
+export const STATUS_TEXT: Record<WearStatus, string> = {
+  good: 'Good',
+  soon: 'Change it soon',
+  now: 'Change it now',
+};
+
+/** Rubber left when a layer that starts d mm under the stick first shows. */
+export function showsAt(d: number, tiltDeg: number, p: TipParams, design: Design): number {
+  if (design === 'curved') return d;
+  const t = (tiltDeg * Math.PI) / 180;
+  return d * Math.cos(t) + p.flare * Math.sin(t);
+}
+
+/** Absorbs floating point noise, so exactly 4 mm left counts as 4 mm. */
+const EPSILON = 1e-9;
+
+export function wearStatus(
+  left: number,
+  tiltDeg: number,
+  p: TipParams,
+  design: Design = 'curved',
+): WearStatus {
+  if (left <= showsAt(p.redAt, tiltDeg, p, design) + EPSILON) return 'now';
+  if (left <= showsAt(p.yellowAt, tiltDeg, p, design) + EPSILON) return 'soon';
+  return 'good';
+}
+
+/**
+ * One decimal, rounded up. The number then reads 5.5 or 4.0 only once the
+ * status has changed, so the two never disagree.
+ */
+export function formatRubber(left: number): string {
+  return (Math.ceil(left * 10 - 1e-6) / 10 || 0).toFixed(1);
 }
 
 /** Rubber left when wear at this tilt first reaches the red body. */
 export function rubberLeftAtRed(red: Solid, tiltDeg: number, p: TipParams): number {
   return rubberLeft(firstContactLevel(red, tiltDeg), tiltDeg, p);
-}
-
-export interface WearRow {
-  tiltDeg: number;
-  flat: number;
-  curved: number;
-}
-
-/** Compare both designs over a list of tilts. */
-export function compareDesigns(tilts: number[], overrides: Partial<TipParams> = {}): WearRow[] {
-  const { params, red } = makeTip(overrides);
-  const flatRed = makeFlatRed(params);
-  return tilts.map((tiltDeg) => ({
-    tiltDeg,
-    flat: rubberLeftAtRed(flatRed, tiltDeg, params),
-    curved: rubberLeftAtRed(red, tiltDeg, params),
-  }));
 }

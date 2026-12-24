@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Telltale</title>
+    <meta name="description" content="Rubber feet that show red when they are worn out." />
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Rubber feet that show red when they are worn out.</h1>
+
+      <div class="stage" id="stage">
+        <canvas id="view" role="img" aria-label="A rubber tip on a stick, seen from slightly below"></canvas>
+        <svg id="labels" aria-hidden="true"></svg>
+      </div>
+
+      <section class="verdicts" id="verdicts" aria-label="Wear status">
+        <p class="verdict" id="curved">
+          <span class="design">Curved layers</span>
+          <strong aria-live="polite"></strong>
+        </p>
+        <p class="verdict" id="flat" hidden>
+          <span class="design">Flat layer</span>
+          <strong></strong>
+        </p>
+        <p class="left"><b id="left"></b> <span>of rubber left</span></p>
+      </section>
+
+      <form class="controls" id="controls">
+        <label class="wear" for="wear">Wear it down</label>
+        <input id="wear" class="big" type="range" min="0" max="100" step="0.5" />
+
+        <label class="angle" for="angle">Walking angle <output id="angle-out" for="angle"></output></label>
+        <input id="angle" type="range" min="0" max="20" step="1" />
+
+        <div class="sizes">
+          <div class="presets" role="group" aria-label="What is it for?">
+            <button type="button" data-preset="walkingStick">Walking stick</button>
+            <button type="button" data-preset="hikingPole">Hiking pole</button>
+            <button type="button" data-preset="chairLeg">Chair leg</button>
+          </div>
+          <label class="size">Size <input id="size" type="number" inputmode="decimal" min="10" max="30" step="0.5" /> mm</label>
+        </div>
+
+        <div class="toggles">
+          <label><input id="cut" type="checkbox" /> Cut it open</label>
+          <label><input id="compare" type="checkbox" /> Compare with a flat layer</label>
+        </div>
+      </form>
+
+      <section class="get" aria-label="Download">
+        <button type="button" id="download">Download for Snapmaker U1</button>
+        <p class="warning">Not printed yet. Do not walk on it until its grip has been tested.</p>
+        <p id="note" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

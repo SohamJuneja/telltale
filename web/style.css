@@ -1,0 +1,448 @@
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --page: #f4efe4;
+  --ink: #1b1a18;
+  --quiet: #5f594e;
+  --line: #bdb4a2;
+  --yellow: #f5bd02;
+  --red: #cf2318;
+  --edge: clamp(16px, 4vw, 56px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 400 17px/1.3 'Atkinson Hyperlegible', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+main {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(220px, 1fr) auto auto auto;
+  padding-bottom: 12px;
+}
+
+h1 {
+  padding: 14px var(--edge) 12px;
+  font-size: clamp(25px, 6.9vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The stick comes down from behind this line. */
+.stage {
+  position: relative;
+  border-top: 2px solid var(--ink);
+  min-height: 0;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.stage[data-broken]::after {
+  content: 'The 3D view needs WebGL. Everything else still works.';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--edge);
+  text-align: center;
+}
+
+#labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  font-size: 16px;
+  fill: var(--ink);
+}
+
+#labels polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+#labels .halo {
+  stroke: var(--page);
+  stroke-width: 4;
+}
+
+#labels circle {
+  stroke: var(--page);
+  stroke-width: 1.5;
+}
+
+.verdicts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px var(--edge) 4px;
+}
+
+.verdict strong {
+  display: block;
+  padding: 9px 12px 10px;
+  border: 2px solid var(--ink);
+  font-size: 23px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.verdict[data-state='soon'] strong {
+  background: var(--yellow);
+}
+
+.verdict[data-state='now'] strong {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.design {
+  display: none;
+  margin-bottom: 3px;
+}
+
+.left {
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--quiet);
+}
+
+.left b {
+  display: block;
+  font-size: 25px;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdicts[data-compare] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.verdicts[data-compare] .design {
+  display: block;
+}
+
+.verdicts[data-compare] strong {
+  padding-inline: 8px;
+  font-size: clamp(18px, 5.2vw, 23px);
+  text-align: center;
+}
+
+.verdicts[data-compare] .design,
+.verdicts[data-compare] .left {
+  text-align: center;
+}
+
+.verdicts[data-compare] .left {
+  grid-column: 1 / -1;
+}
+
+.verdicts[data-compare] .left b {
+  display: inline;
+  font-size: 19px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 16px;
+  padding: 6px var(--edge) 8px;
+}
+
+.wear {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.angle {
+  white-space: nowrap;
+}
+
+output {
+  display: inline-block;
+  min-width: 2.1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'] {
+  --thumb: 28px;
+  --track: 4px;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+input.big {
+  --thumb: 44px;
+  --track: 10px;
+  grid-column: 1 / -1;
+  height: 52px;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: 99px;
+  background: var(--line);
+}
+
+input[type='range']::-moz-range-track {
+  height: var(--track);
+  border-radius: 99px;
+  background: var(--line);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((var(--track) - var(--thumb)) / 2);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.sizes,
+.toggles {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.presets {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.presets button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.presets button + button {
+  border-left: 0;
+}
+
+.presets button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.size,
+.toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#size {
+  width: 62px;
+  height: 44px;
+  padding: 0 4px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  text-align: center;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked {
+  background: var(--ink);
+}
+
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 13px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid var(--page);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg);
+}
+
+.get {
+  padding: 0 var(--edge);
+}
+
+#download {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 700;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+#download:disabled {
+  cursor: progress;
+  background: var(--quiet);
+}
+
+.warning {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+#note:not(:empty) {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+/* Small phones: the size sits beside the toggles so the model stays large. */
+@media (max-width: 420px) {
+  .toggles {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  main {
+    height: 100svh;
+    min-height: 700px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(420px, 1fr);
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+    column-gap: 24px;
+    padding: 0 var(--edge) 0 0;
+  }
+
+  .stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    border-top: 0;
+  }
+
+  h1,
+  .verdicts,
+  .controls,
+  .get {
+    grid-column: 2;
+    padding-inline: 0;
+  }
+
+  h1 {
+    grid-row: 2;
+    padding-block: 0 28px;
+    font-size: clamp(40px, 3.7vw, 56px);
+    line-height: 1.02;
+  }
+
+  .verdicts {
+    grid-row: 3;
+    padding-block: 0 24px;
+    gap: 10px 20px;
+  }
+
+  .verdict strong {
+    padding: 12px 18px 13px;
+    font-size: 30px;
+  }
+
+  .left b {
+    font-size: 32px;
+  }
+
+  .verdicts[data-compare] strong {
+    font-size: 25px;
+  }
+
+  .controls {
+    grid-row: 4;
+    padding-block: 0 20px;
+    row-gap: 4px;
+  }
+
+  .get {
+    grid-row: 5;
+  }
+
+  .presets button {
+    font-size: 17px;
+  }
+}
