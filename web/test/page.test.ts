@@ -88,6 +88,8 @@ describe.each([PHONE, DESKTOP])('page at $width px', (viewport) => {
     expect(await page.locator('.warning').innerText()).toBe(
       'Not printed yet. Do not walk on it until its grip has been tested.',
     );
+    const source = page.getByRole('link', { name: 'Source on GitHub' });
+    expect(await source.getAttribute('href')).toBe('https://github.com/SohamJuneja/telltale');
     expect(requests.filter((r) => /manifold|download-|\.wasm/.test(r))).toEqual([]);
     expect(problems).toEqual([]);
     await page.close();

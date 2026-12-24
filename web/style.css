@@ -375,6 +375,14 @@ input[type='checkbox']:checked::before {
   font-size: 15px;
 }
 
+.source {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--quiet);
+  font-size: 15px;
+  text-underline-offset: 3px;
+}
+
 /* Small phones: the size sits beside the toggles so the model stays large. */
 @media (max-width: 420px) {
   .toggles {

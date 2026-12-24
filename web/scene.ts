@@ -13,6 +13,7 @@ import {
   Plane,
   PlaneGeometry,
   Scene,
+  ShaderChunk,
   ShaderMaterial,
   Vector2,
   Vector3,
@@ -73,6 +74,23 @@ export function createScene(canvas: HTMLCanvasElement) {
   const clippingPlanes = [wearClip, cutClip];
   const rubber = new MeshStandardMaterial({ color: 0x262422, roughness: 0.85, side: DoubleSide, clippingPlanes });
   const wood = new MeshStandardMaterial({ color: 0xbfa988, roughness: 0.9, side: DoubleSide, clippingPlanes });
+
+  // Clip by a point inside each triangle. By default the smoothed edge of a
+  // clipped triangle can use a point just outside it, which leaves stray dots.
+  const declaration = 'varying vec3 vClipPosition;';
+  const centroid = (chunk: string) => chunk.replace(declaration, `centroid ${declaration}`);
+  for (const material of [rubber, wood]) {
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <clipping_planes_pars_vertex>',
+        centroid(ShaderChunk.clipping_planes_pars_vertex),
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <clipping_planes_pars_fragment>',
+        centroid(ShaderChunk.clipping_planes_pars_fragment),
+      );
+    };
+  }
 
   const uniforms = {
     uProfile: { value: [new Vector2(), new Vector2(), new Vector2(), new Vector2()] },
