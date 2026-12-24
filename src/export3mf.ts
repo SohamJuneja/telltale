@@ -90,7 +90,16 @@ function modelXml(tip: Tip, application: string, name: string): string {
   );
 }
 
-/** Part names and filament slots, in the layout that Orca based slicers read. */
+/**
+ * Slicer settings for the whole object. The default sparse infill would leave a
+ * hollow grid inside, and worn rubber would then show holes.
+ */
+export const OBJECT_SETTINGS = {
+  sparse_infill_density: '100%',
+  sparse_infill_pattern: 'rectilinear',
+} as const;
+
+/** Part names, filament slots and infill, in the layout that Orca based slicers read. */
 export function modelSettingsXml(name: string): string {
   const parts = PARTS.map(
     (p) =>
@@ -99,9 +108,12 @@ export function modelSettingsXml(name: string): string {
       `      <metadata key="extruder" value="${p.extruder}"/>\n` +
       '    </part>\n',
   ).join('');
+  const settings = Object.entries({ name, ...OBJECT_SETTINGS })
+    .map(([key, value]) => `    <metadata key="${key}" value="${escapeXml(value)}"/>\n`)
+    .join('');
   return (
     `${XML}<config>\n  <object id="${PARENT_ID}">\n` +
-    `    <metadata key="name" value="${escapeXml(name)}"/>\n${parts}  </object>\n</config>\n`
+    `${settings}${parts}  </object>\n</config>\n`
   );
 }
 

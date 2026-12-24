@@ -60,6 +60,10 @@ function read3mf(bytes: Uint8Array) {
     application: model.metadata.find((m: any) => m.name === 'Application')['#text'],
     transform: item.transform.split(' ').map(Number) as number[],
     partSettings: config.object[0].part.length as number,
+    infill: {
+      density: get(config.object[0].metadata, 'sparse_infill_density'),
+      pattern: get(config.object[0].metadata, 'sparse_infill_pattern'),
+    },
     parts,
   };
 }
@@ -147,6 +151,10 @@ export function describe3mf(
 
     it('gives black, yellow and red the extruders 1, 2 and 3', () => {
       expect(file().parts.map((p) => [p.name, p.extruder])).toEqual([['black', 1], ['yellow', 2], ['red', 3]]);
+    });
+
+    it('asks the slicer for a solid inside', () => {
+      expect(file().infill).toEqual({ density: '100%', pattern: 'rectilinear' });
     });
 
     it('every mesh is closed', () => {

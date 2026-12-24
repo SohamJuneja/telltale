@@ -16,7 +16,9 @@
     "test:web": "vitest run --dir web/test",
     "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "report": "node scripts/report.ts",
-    "export": "node scripts/export3mf.ts"
+    "export": "node scripts/export3mf.ts",
+    "gcode": "node scripts/gcode-report.ts",
+    "media": "npm run build && node scripts/capture.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
